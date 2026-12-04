@@ -1830,7 +1830,10 @@ function drinkView(){
 /* A plain Google Maps search link: no API key and no cost. */
 function producerMapUrl(w){
   var p=String(w.producer||'').trim();if(!p)return '';
-  var q=[p,'winery',w.region||w.appellation,impCountry(w.country)].map(function(x){return String(x||'').trim();}).filter(Boolean).join(' ');
+  /* Drop classification terms (case matters, so Portuguese "do" stays), and add "winery" only if the name lacks a word for one. */
+  var area=String(w.region||w.appellation||'').split(/\s+/).filter(function(t){return !/^(DO|DOC|DOCa|DOCG|DOQ|DOP|D\.O\.|D\.O\.C\.|D\.O\.Ca\.|D\.O\.C\.G\.|AOC|AOP|IGT|IGP|AVA)$/.test(t.replace(/[(),]/g,''));}).join(' ');
+  var isWinery=/(^| )(bodegas?|domaine|chateau|weingut|winery|wines?|vineyards?|cellars?|estates?|cantina|tenuta|azienda|quinta|maison|cave|vina|vinedos|celler|adega|weinhaus|winzer)( |$)/.test(norm(p));
+  var q=[p,isWinery?'':'winery',area,impCountry(w.country)].map(function(x){return String(x||'').trim();}).filter(Boolean).join(' ');
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 }
 function vineyardLink(w){
