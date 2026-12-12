@@ -1109,7 +1109,7 @@ function resultsHtml(){
     return '<div class="empty"><p class="etitle">Your cellar is empty</p><p>Scan a label or wine list to add your first bottle, or bring in a list you already keep.</p><div class="trow" style="justify-content:center;margin-top:10px"><button class="btn" data-act="imp-open">Import spreadsheet</button></div></div>';
   }
   var line=(S.q.trim()||S.type!=='all'||filterCount())?'<p class="count-line">Showing '+ws.length+' of '+shelfWines().length+'</p>':'';
-  return (S.shelf==='coll'?'<div class="trow"><button class="btn btn-primary" data-act="go-drink">Drink a bottle</button><button class="btn" data-act="go-stats">Stats</button></div>':'')+(S.shelf==='want'?'<div class="trow"><button class="btn" data-act="add-typed">'+addLabel()+'</button></div>':'')+line+'<ul class="list">'+groupRows(ws).map(groupHtml).join('')+'</ul>';
+  return (S.shelf==='coll'?'<div class="trow"><button class="btn btn-primary" data-act="go-drink">Drink a bottle</button><button class="btn" data-act="go-pair">Pairing</button><button class="btn" data-act="go-stats">Stats</button></div>':'')+(S.shelf==='want'?'<div class="trow"><button class="btn" data-act="add-typed">'+addLabel()+'</button></div>':'')+line+'<ul class="list">'+groupRows(ws).map(groupHtml).join('')+'</ul>';
 }
 var GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>';
 function toolBtn(act,title,sub,extra){return '<button class="tbtn" data-act="'+act+'"'+(extra||'')+'><span class="ttitle">'+title+'</span><span class="tsub">'+sub+'</span></button>';}
@@ -1254,6 +1254,7 @@ function detailView(){
     '<section class="card"><h2 class="h3">Details</h2><dl class="facts">'+rows+'</dl>'+mapButtons(w)+'</section>'+
     photosCard(w)+
     (isWant(w)?'':'<section class="card"><div class="lrow"><div><h2 class="h3">Collection</h2><p class="muted">'+(qtyOf(w)?bottlesText(qtyOf(w))+' on hand.':'None on hand.')+'</p></div><div class="trow"><button class="btn" data-act="qty-dec" aria-label="Remove one bottle"'+(qtyOf(w)?'':' disabled')+'>−</button><button class="btn" data-act="qty-inc" aria-label="Add one bottle">+</button></div></div>'+(qtyOf(w)?'<div class="actions"><button class="btn btn-primary wide" data-act="drink-this">Drink a bottle</button></div>':'')+'</section>')+
+    '<button class="btn wide" data-act="pair-this">What should I eat with this?</button>'+
     (isWant(w)?'<section class="card"><div class="lrow"><div><h2 class="h3">On your Want to try list</h2><p class="muted">'+(w.seen?'Seen: '+esc(w.seen)+'. ':'')+'Use the buttons at the bottom to move it, or add a tasting to move it to Tasted.</p></div></div></section>':'')+
     (w.research?'<section class="card">'+researchHtml(w.research,true)+'</section>':'<section class="card"><div class="lrow"><div><h2 class="h3">Fill the gaps</h2><p class="muted">Searches the web for reviews of this vintage, when to drink it, what it tastes like, pairings, grapes, region and price. Only empty fields get filled.</p></div><button class="btn" data-act="lookup-saved"'+(S.looking?' disabled':'')+'>'+(S.looking?'Looking up…':'Look up more')+'</button></div></section>')+
     (w.notes?'<section class="card"><h2 class="h3">Notes</h2><p style="overflow-wrap:anywhere">'+esc(w.notes)+'</p></section>':'')+
@@ -1274,6 +1275,7 @@ function render(keep){
   else if(S.view==='batch'&&S.batch)html=batchView();
   else if(S.view==='menu'&&S.menu)html=menuView();
   else if(S.view==='drink'&&S.drink)html=drinkView();
+  else if(S.view==='pair'&&S.pair)html=pairView();
   else if(S.view==='stats')html=statsView();
   else if(S.view==='vintage')html=vintageView();
   else if(S.view==='map'&&S.map)html=mapView();
@@ -1317,6 +1319,7 @@ window.addEventListener('popstate',function(e){
   if(v==='detail'&&!getSel())v='list';
   if(v==='review'&&!S.draft)v='list';
   if(v==='import'&&!S.imp)v='list';
+  if(v==='pair'&&!S.pair)v='list';
   if(v==='batch'&&!S.batch)v='list';
   if(v===S.view)return;
   if(TRANSIENT[S.view]||S.view==='import'||v==='list')leaveClean();
@@ -1825,6 +1828,74 @@ function drinkView(){
     (D.miss&&!w?'<p class="notice" role="status">Could not find “'+esc(D.miss)+'” in your collection. Pick it from the list below.</p>':'')+top+
     '<section class="card"><h2 class="h3">'+(w?'Not this wine?':'Choose from your collection')+'</h2><div class="searchbar" style="margin-top:8px"><input id="dq" type="search" data-dsearch value="'+esc(D.q)+'" placeholder="Search your collection" autocomplete="off" aria-label="Search your collection"></div><div id="dresults" style="margin-top:8px">'+drinkListHtml()+'</div></section></div>';
 }
+
+/* ---- Pairing: food to bottle, or bottle to food. Saved details only, no web search. ---- */
+function pairWine(w){
+  var r=w.research||{},st=drinkEnd(w)&&pastBest(w)?'past its best':(drinkHold(w)?'hold, ready from '+drinkStartYear(w):(drinkSoon(w)?'drink soon':''));
+  return {id:w.id,name:w.name,producer:w.producer,vintage:w.vintage,type:w.type,grapes:w.grapes,region:w.region,country:w.country,
+    window:st,pairings:Array.isArray(r.pairings)?r.pairings.join(', '):'',taste:r.taste||'',structure:r.structure||'',
+    rating:avgRating(w)||'',notes:[w.notes].concat(sortedTastings(w).map(function(t){return t.notes;})).filter(Boolean).join(' | ')};
+}
+function pairPool(){return S.wines.filter(function(w){return qtyOf(w)>0&&!isWant(w);});}
+function pairRun(){
+  var P=S.pair;if(!P||P.busy)return;
+  var body,w=null;
+  if(P.mode==='food'){
+    if(!P.dish.trim()){P.err='Say what you are having first.';render(true);return;}
+    var pool=pairPool().sort(sorter('drinkby'));
+    if(!pool.length){P.err='Your collection is empty. Add bottles first.';render(true);return;}
+    body={mode:'food',dish:P.dish.trim(),wines:pool.slice(0,300).map(pairWine)};
+  }else{
+    w=S.wines.find(function(x){return x.id===P.id;});if(!w)return;
+    body={mode:'wine',wine:pairWine(w)};
+  }
+  P.busy=true;P.err='';P.res=null;render(true);
+  var ctl=new AbortController(),timer=setTimeout(function(){ctl.abort();},60000);
+  var headers={'Content-Type':'application/json'};
+  if(S.pass)headers['x-passcode']=S.pass;
+  var done=function(err,res){clearTimeout(timer);if(S.pair!==P)return;P.busy=false;P.err=err;P.res=res;if(S.view==='pair')render(true);};
+  idToken().then(function(idt){if(idt)headers['Authorization']='Bearer '+idt;return fetch('/api/pair',{method:'POST',headers:headers,body:JSON.stringify(body),signal:ctl.signal});})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){
+      if(r.status===200)done('',j);
+      else done(r.status===401||r.status===403?'Pairing needs sign-in or the passcode (Tools).':'Could not get a pairing (status '+r.status+'). Try again.',null);
+    });})
+    .catch(function(){done('Could not reach the pairing service. Try again.',null);});
+}
+function pairView(){
+  var P=S.pair,food=P.mode==='food',w=food?null:S.wines.find(function(x){return x.id===P.id;}),res=P.res,out='';
+  var go=function(label){return '<div class="actions"><button class="btn btn-primary wide" data-act="pair-go"'+(P.busy?' disabled':'')+'>'+(P.busy?'Thinking…':label)+'</button></div>';};
+  var tab=function(v,label){return '<button class="shbtn'+(P.mode===v?' on':'')+'" data-act="pair-mode" data-v="'+v+'" aria-pressed="'+(P.mode===v)+'">'+label+'</button>';};
+  if(res&&food){
+    var cards=(res.picks||[]).map(function(p){
+      var x=S.wines.find(function(y){return y.id===p.id;});if(!x||!qtyOf(x))return '';
+      return '<section class="card"><h2 class="h3">'+esc(x.name)+'</h2><p class="muted">'+esc([x.producer,x.vintage].filter(Boolean).join(' · '))+' · '+bottlesText(qtyOf(x))+'</p><p style="margin:8px 0">'+esc(p.why)+'</p><div class="trow"><button class="btn btn-primary" data-act="pair-drink" data-id="'+x.id+'">Drink a bottle</button><button class="btn" data-act="open" data-id="'+x.id+'">View wine</button></div></section>';
+    }).join('');
+    out=(res.note?'<p class="notice">'+esc(res.note)+'</p>':'')+(cards||'<p class="muted">No bottle in your collection stood out for that.</p>');
+  }else if(res){
+    out='<section class="card"><h2 class="h3">Eat this</h2><ul class="revs">'+(res.dishes||[]).map(function(d){return '<li><span class="rvhead"><span class="rvsrc">'+esc(d.dish)+'</span>'+(d.easy?'<span class="rvscore">Easy</span>':'')+'</span><span>'+esc(d.why)+'</span></li>';}).join('')+'</ul>'+
+      (res.serve?'<p class="muted">Serve: '+esc(res.serve)+'</p>':'')+(res.general?'<p class="muted">General advice from the grape and region. Nothing detailed is saved for this bottle yet.</p>':'')+'</section>';
+  }
+  var form;
+  if(food){
+    form='<section class="card"><div class="field"><label class="flabel" for="pdish">What are you having?</label><input id="pdish" type="text" data-bind="pair.dish" maxlength="300" value="'+esc(P.dish)+'" placeholder="e.g. Grilled lamb chops" autocomplete="off" enterkeyhint="go"></div>'+go('Pick bottles for me')+'</section>';
+  }else if(w){
+    form='<section class="card"><p class="eyebrow"><span>You are opening</span></p><h2 class="h3">'+esc(w.name)+'</h2><p class="muted">'+esc([w.producer,w.vintage].filter(Boolean).join(' · '))+'</p>'+go(res?'Suggest again':'Suggest food')+'<button class="link" data-act="pair-clear">Choose a different wine</button></section>';
+  }else{
+    form='<section class="card"><h2 class="h3">What are you opening?</h2><div class="searchbar" style="margin-top:8px"><input id="pq" type="search" data-psearch value="'+esc(P.q)+'" placeholder="Search your collection" autocomplete="off" aria-label="Search your collection"></div><div id="presults" style="margin-top:8px">'+pairListHtml()+'</div></section>';
+  }
+  return '<div class="wrap"><button class="back" data-act="go-list">← Back</button><h1 class="h2">Pairing</h1><div class="shelf">'+tab('food','I’m eating')+tab('wine','I’m drinking')+'</div>'+form+
+    (P.err?'<p class="notice" role="alert">'+esc(P.err)+'</p>':'')+out+'</div>';
+}
+function pairListHtml(){
+  var q=S.pair.q.trim(),pool=pairPool(),ws;
+  if(q)ws=pool.map(function(w){return [w,score(w,q)];}).filter(function(x){return x[1]>0;}).sort(function(a,b){return b[1]-a[1];}).map(function(x){return x[0];});
+  else ws=pool.sort(sorter('name'));
+  if(!ws.length)return '<p class="muted">'+(q?'No match in your collection.':'Your collection is empty. Add bottles first.')+'</p>';
+  return '<ul class="list">'+ws.slice(0,30).map(function(w){
+    return '<li><button class="row" data-act="pair-pick" data-id="'+w.id+'">'+thumb(w)+'<span class="rbody"><span class="rname">'+esc(w.name)+'</span><span class="rmeta">'+flagHtml(w.country)+esc([w.producer,w.vintage].filter(Boolean).join(' · '))+'</span></span></button></li>';
+  }).join('')+'</ul>';
+}
+function pairOpen(mode,id){S.pair={mode:mode,id:id||null,dish:'',q:'',res:null,busy:false,err:''};nav('pair');}
 
 /* ---- Map: where a wine comes from ---- */
 /* A plain Google Maps search link: no API key and no cost. */
@@ -2704,6 +2775,13 @@ var m=el.dataset.v==='menu'?'menu':(el.dataset.v==='receipt'?'receipt':'label');
   'qty-dec':function(){var w=getSel();if(!w||!qtyOf(w))return;w.qty=qtyOf(w)-1;persist();render(true);},
   'drink-this':function(){var w=getSel();if(!w||!qtyOf(w))return;S.drink={id:w.id,n:1,q:'',miss:''};nav('drink');},
   'go-drink':function(){S.tok++;S.scanning=false;S.scanMode='drink';clearPhotos();nav('scan');},
+  'go-pair':function(){pairOpen('food');},
+  'pair-this':function(){var w=getSel();if(!w)return;pairOpen('wine',w.id);pairRun();},
+  'pair-mode':function(el){var P=S.pair;if(!P||P.mode===el.dataset.v)return;S.pair={mode:el.dataset.v,id:null,dish:P.dish,q:'',res:null,busy:false,err:''};render(true);},
+  'pair-pick':function(el){var P=S.pair;if(!P)return;P.id=el.dataset.id;pairRun();window.scrollTo(0,0);},
+  'pair-clear':function(){var P=S.pair;if(!P)return;S.pair={mode:'wine',id:null,dish:P.dish,q:'',res:null,busy:false,err:''};render(true);},
+  'pair-go':function(){pairRun();},
+  'pair-drink':function(el){S.drink={id:el.dataset.id,n:1,q:'',miss:''};nav('drink');},
   'drink-pick-open':function(){S.drink={id:null,n:1,q:'',miss:''};clearPhotos();nav('drink');},
   'drink-pick':function(el){var D=S.drink;if(!D)return;D.id=el.dataset.id;D.n=1;render(true);window.scrollTo(0,0);},
   'drink-n':function(el){var D=S.drink,w=D&&drinkWine();if(!w)return;D.n=Math.max(1,Math.min(qtyOf(w),D.n+(+el.dataset.d)));render(true);},
@@ -3011,6 +3089,7 @@ function bindSet(path,val){
   var parts=path.split('.'),root=parts[0],key=parts[1],obj=null;
   if(root==='a'){S.a[key]=val;return;}
   if(root==='menuPlace'){S.menuPlace=val;return;}
+  if(root==='pair'){if(S.pair)S.pair[key]=val;return;}
   if(root==='p'){S.pass=val;try{localStorage.setItem('bottle-notes-pass',val);}catch(e){}return;}
   if(root==='ns'){try{localStorage.setItem('bottle-notes-namestyle',String(val).slice(0,300));}catch(e){}return;}
   if(root==='d')obj=S.draft;else if(root==='t')obj=S.draft&&S.draft.t;else if(root==='nt')obj=S.nt;
@@ -3036,11 +3115,13 @@ function onBind(e){
     if(S.drink){S.drink.q=t.value;var db=document.getElementById('dresults');if(db)db.innerHTML=drinkListHtml();}
     return;
   }
+  if(t.hasAttribute&&t.hasAttribute('data-psearch')){if(S.pair){S.pair.q=t.value;var pb=document.getElementById('presults');if(pb)pb.innerHTML=pairListHtml();}return;}
   if(t.hasAttribute&&t.hasAttribute('data-vtyped')){if(S.vint)S.vint.typed=t.value;return;}
   var path=t.getAttribute&&t.getAttribute('data-bind');
   if(path)bindSet(path,t.value);
 }
 app.addEventListener('input',onBind);
+app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='pdish'){e.preventDefault();e.target.blur();pairRun();}});
 app.addEventListener('focusout',function(){
   var B=S.batch;if(!B||!B.pending)return;
   setTimeout(function(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&app.contains(a))return;B.pending=false;render(true);},0);
