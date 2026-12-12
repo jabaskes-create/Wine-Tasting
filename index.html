@@ -17,7 +17,7 @@
 :root{
   --bg:#000000; --surface:#0E0E10; --surface-2:#1C1C20; --field:#141417;
   --ink:#F4F4F5; --muted:#9C9CA4; --line:#2A2A30;
-  --accent:#D9688A; --accent-ink:#14060B; --accent-soft:#2E1620;
+  --accent:#D4D4DC; --accent-ink:#0B0B0D; --accent-soft:#232329;
   --ok:#78D3A3; --ok-soft:#12291F;
   --warn:#E7B563; --warn-soft:#2A200E;
   --info:#9DB8EA; --info-soft:#151F33;
@@ -27,6 +27,14 @@
   --font-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
 }
+/* Accent follows the wine type: the chosen filter, or the wine you are looking at */
+:root[data-tint="red"]{--accent:#C93455;--accent-ink:#FFFFFF;--accent-soft:#2E0F18}
+:root[data-tint="white"]{--accent:#E6D58C;--accent-ink:#17130A;--accent-soft:#2A2614}
+:root[data-tint="rosé"]{--accent:#F29BB5;--accent-ink:#1F0A11;--accent-soft:#33151F}
+:root[data-tint="sparkling"]{--accent:#EBDDB5;--accent-ink:#171309;--accent-soft:#29251A}
+:root[data-tint="orange"]{--accent:#E8944A;--accent-ink:#1C0E03;--accent-soft:#32200F}
+:root[data-tint="dessert"]{--accent:#D7A52C;--accent-ink:#191202;--accent-soft:#2F250C}
+body{background-image:radial-gradient(120% 320px at 50% 0,var(--accent-soft),transparent);background-repeat:no-repeat}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -78,7 +86,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 .mtile{position:absolute;display:block;max-width:none}
 .mdot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;border:2px solid #4a3a44;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 .mlab{position:absolute;white-space:nowrap;font:600 11px/16px var(--font-body);color:#2b1f27;background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px;pointer-events:none}
-.mlab-sel{background:var(--accent);color:#fff;font-size:12px}
+.mlab-sel{background:var(--accent);color:var(--accent-ink);font-size:12px}
 .mappin{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55)}
 .stiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
@@ -1262,6 +1270,8 @@ function render(keep){
   else if(S.view==='tools')html=toolsView();
   else{S.view='list';html=listView();}
   app.innerHTML=html+datalists();
+  var tw=S.view==='detail'&&getSel();
+  document.documentElement.setAttribute('data-tint',tw?tw.type:S.type);
   if(keep)window.scrollTo(0,y);
 }
 /* ---- Back button ----
