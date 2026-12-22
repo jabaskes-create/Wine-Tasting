@@ -40,7 +40,6 @@ body{background-image:radial-gradient(120% 320px at 50% 0,var(--accent-soft),tra
 .tab{all:unset;box-sizing:border-box;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:52px;justify-content:center;color:var(--muted);font:500 11px var(--font-body);cursor:pointer;border-radius:12px}
 .tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{color:var(--accent)}
-.tab.scan{flex:0 0 auto;min-width:84px;background:var(--accent);color:var(--accent-ink)}
 .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -1833,7 +1832,7 @@ function drinkView(){
 }
 
 /* ---- Bottom tab bar, Tonight and More ---- */
-var TABOF={list:'list',tonight:'tonight',pair:'tonight',more:'more',tools:'more',stats:'more',vintage:'more'};
+var TABOF={scan:'scan',list:'list',tonight:'tonight',pair:'tonight',more:'more',tools:'more',stats:'more',vintage:'more'};
 var TABIC={
   list:'<path d="M8 3h8l1 6a5 5 0 0 1-10 0z"/><path d="M12 14v7M8 21h8"/>',
   scan:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -1842,7 +1841,8 @@ var TABIC={
 };
 function tabBar(){
   var on=TABOF[S.view];if(!on)return '';
-  var t=function(k,act,label){return '<button class="tab'+(k==='scan'?' scan':'')+'" data-act="'+act+'"'+(on===k?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TABIC[k]+'</svg><span>'+label+'</span></button>';};
+  if(S.view==='scan'&&S.scanMode==='drink')on='tonight';
+  var t=function(k,act,label){return '<button class="tab" data-act="'+act+'"'+(on===k?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TABIC[k]+'</svg><span>'+label+'</span></button>';};
   return '<nav class="tabbar" aria-label="Main">'+t('list','go-list','Wines')+t('scan','go-scan','Scan')+t('tonight','go-tonight','Tonight')+t('more','go-more','More')+'</nav>';
 }
 function tonightView(){
@@ -2810,8 +2810,8 @@ var m=el.dataset.v==='menu'?'menu':(el.dataset.v==='receipt'?'receipt':'label');
   'go-drink':function(){S.tok++;S.scanning=false;S.scanMode='drink';clearPhotos();nav('scan');},
   'go-pair':function(){pairOpen('food');},
   'go-pair-wine':function(){pairOpen('wine');},
-  'go-tonight':function(){nav('tonight');},
-  'go-more':function(){nav('more');},
+  'go-tonight':function(){if(TRANSIENT[S.view])leaveClean();nav('tonight');},
+  'go-more':function(){if(TRANSIENT[S.view])leaveClean();nav('more');},
   'back-hist':function(){if(HI>0)history.back();else nav('list');},
   'manage':function(){S.mng=!S.mng;render(true);},
   'pair-this':function(){var w=getSel();if(!w)return;pairOpen('wine',w.id);pairRun();},
