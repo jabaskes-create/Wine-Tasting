@@ -36,11 +36,17 @@
 :root[data-tint="dessert"]{--accent:#D7A52C;--accent-ink:#191202;--accent-soft:#2F250C}
 body{background-image:radial-gradient(120% 320px at 50% 0,var(--accent-soft),transparent);background-repeat:no-repeat}
 *{box-sizing:border-box}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:6px;background:rgba(8,8,10,.97);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{all:unset;box-sizing:border-box;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:52px;justify-content:center;color:var(--muted);font:500 11px var(--font-body);cursor:pointer;border-radius:12px}
+.tab svg{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--accent)}
+.tab.scan{flex:0 0 auto;min-width:84px;background:var(--accent);color:var(--accent-ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font:400 15px/1.5 var(--font-body);
-  padding-block:20px 56px;
+  padding-block:20px 104px;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
@@ -274,7 +280,7 @@ dd .v{overflow-wrap:anywhere;min-width:0}
 .rvsrc{font-weight:600}.rvscore{font-family:var(--font-mono);font-size:13px}
 .pairs{flex-direction:row;flex-wrap:wrap}.pairs li{background:var(--surface-2);border-radius:999px;padding:4px 12px;font-size:14px}
 details.prod summary{cursor:pointer;font-weight:600;padding:6px 0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
 
 @media (max-width:420px){
   h1{font-size:30px}
@@ -845,7 +851,7 @@ function vintageView(){
       '</section>';
   }
   var savedHtml=saved.length?'<section class="card"><h2 class="h3">Saved on this phone</h2><div class="vchips">'+saved.map(function(c){return '<button class="chip'+(V.show===vKey(c.q,c.style)?' on':'')+'" data-act="v-open" data-k="'+esc(vKey(c.q,c.style))+'">'+esc(c.label||c.region)+'</button>';}).join('')+'</div><p class="muted">These open instantly, even with no signal.</p></section>':'';
-  return '<div class="wrap"><button class="back" data-act="go-list">← Back</button><h1 class="h2">Vintage chart</h1>'+
+  return '<div class="wrap"><button class="back" data-act="back-hist">← Back</button><h1 class="h2">Vintage chart</h1>'+
     '<section class="card"><p class="muted">How recent vintages of a region turned out. A ✓ means the chart is ready to open.</p>'+
     '<div class="field"><label class="flabel" for="v-country">Country</label><select id="v-country" class="vcountry">'+copts+'</select></div>'+
     (regs.length>1?'<div class="field"><label class="flabel" for="v-sel">Region</label><select id="v-sel" class="vsel">'+opts+'</select></div>':'')+
@@ -1096,7 +1102,7 @@ function resultsHtml(){
     return '<div class="empty"><p class="etitle">Your cellar is empty</p><p>Scan a label or wine list to add your first bottle, or bring in a list you already keep.</p><div class="trow" style="justify-content:center;margin-top:10px"><button class="btn" data-act="imp-open">Import spreadsheet</button></div></div>';
   }
   var line=(S.q.trim()||S.type!=='all'||filterCount())?'<p class="count-line">Showing '+ws.length+' of '+shelfWines().length+'</p>':'';
-  return (S.shelf==='coll'?'<div class="trow"><button class="btn btn-primary" data-act="go-drink">Drink a bottle</button><button class="btn" data-act="go-pair">Pairing</button><button class="btn" data-act="go-stats">Stats</button></div>':'')+(S.shelf==='want'?'<div class="trow"><button class="btn" data-act="add-typed">'+addLabel()+'</button></div>':'')+line+'<ul class="list">'+groupRows(ws).map(groupHtml).join('')+'</ul>';
+  return (S.shelf==='want'?'<div class="trow"><button class="btn" data-act="add-typed">'+addLabel()+'</button></div>':'')+line+'<ul class="list">'+groupRows(ws).map(groupHtml).join('')+'</ul>';
 }
 var GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>';
 function toolBtn(act,title,sub,extra){return '<button class="tbtn" data-act="'+act+'"'+(extra||'')+'><span class="ttitle">'+title+'</span><span class="tsub">'+sub+'</span></button>';}
@@ -1107,7 +1113,7 @@ function toolsView(){
   var passField=S.user?'<p class="muted">Signed in as '+esc(S.user.email||'your account')+'.</p>':'<div class="field"><label class="flabel" for="passcode">Scan passcode (only if you set one in Vercel)</label><input id="passcode" type="password" data-bind="p.v" value="'+esc(S.pass)+'" autocomplete="off" placeholder="Leave empty if none"></div>';
   var csvPanel=S.csv?'<div class="field"><label class="flabel" for="csvbox">Copy this text and paste it into a spreadsheet. Your browser blocked the copy button.</label><textarea id="csvbox" class="csv" readonly>'+esc(S.csv)+'</textarea></div>':'';
   return '<div class="wrap">'+
-    '<button class="back" data-act="go-list">← Back</button>'+
+    '<button class="back" data-act="back-hist">← Back</button>'+
     '<h1 class="h2">Tools</h1>'+
     '<section class="card"><div class="field"><label class="flabel" for="namestyle">How I like wine names written (optional)</label><input id="namestyle" type="text" data-bind="ns.v" maxlength="300" value="'+esc(nameStyle())+'" autocomplete="off" placeholder="e.g. Put the proprietary name in quotation marks, then the grape or wine type"><p class="muted" style="font-size:12px;margin-top:4px">Used when you scan labels. It only rearranges or adds words that are printed on the label. This is saved on this device.</p></div></section>'+
     '<section class="card"><h2 class="h3">Your cellar</h2><div class="tlist">'+
@@ -1141,7 +1147,7 @@ function listView(){
   if(S.type!=='all'&&present.indexOf(S.type)===-1)S.type='all';
   var hasEx=S.wines.some(function(w){return w.example;});
   return '<div class="wrap">'+
-    '<header class="top"><div><h1>Bottle Notes</h1><p class="sub">'+subLine()+'</p></div><div class="hbtns"><button class="hlink" data-act="go-vintage">Vintages</button><button class="iconbtn" data-act="go-tools" aria-label="Tools and settings" title="Tools and settings">'+GEAR+'</button><button class="btn btn-primary" data-act="go-scan">Scan label or menu</button></div></header>'+
+    '<header class="top"><div><h1>Bottle Notes</h1><p class="sub">'+subLine()+'</p></div></header>'+
     (S.user?verifyCard()+importCard()+shareCard():'<p class="demo"><span class="tag tag-edited">Local</span><span>Wines are saved in this browser only. Accounts are not switched on for this site.</span></p>')+
     shelfBar()+
     '<div class="searchbar"><input id="q" type="search" data-search value="'+esc(S.q)+'" placeholder="'+(S.shelf==='want'?'Search your Want to try list':(S.shelf==='coll'?'Search your collection':'Search name, grape, region, place, taster'))+'" autocomplete="off" aria-label="Search this list"></div>'+
@@ -1240,14 +1246,20 @@ function detailView(){
     (avg?'<p class="davg">'+starsShow(Math.round(avg))+'<span>'+avg.toFixed(1)+' average from '+rated+(rated===1?' rating':' ratings')+'</span></p>':'')+'</div></header>'+
     '<section class="card"><h2 class="h3">Details</h2><dl class="facts">'+rows+'</dl>'+mapButtons(w)+'</section>'+
     photosCard(w)+
-    (isWant(w)?'':'<section class="card"><div class="lrow"><div><h2 class="h3">Collection</h2><p class="muted">'+(qtyOf(w)?bottlesText(qtyOf(w))+' on hand.':'None on hand.')+'</p></div><div class="trow"><button class="btn" data-act="qty-dec" aria-label="Remove one bottle"'+(qtyOf(w)?'':' disabled')+'>−</button><button class="btn" data-act="qty-inc" aria-label="Add one bottle">+</button></div></div>'+(qtyOf(w)?'<div class="actions"><button class="btn btn-primary wide" data-act="drink-this">Drink a bottle</button></div>':'')+'</section>')+
-    '<button class="btn wide" data-act="pair-this">What should I eat with this?</button>'+
+    (isWant(w)?'':'<section class="card"><div class="lrow"><div><h2 class="h3">Collection</h2><p class="muted">'+(qtyOf(w)?bottlesText(qtyOf(w))+' on hand.':'None on hand.')+'</p></div><div class="trow"><button class="btn" data-act="qty-dec" aria-label="Remove one bottle"'+(qtyOf(w)?'':' disabled')+'>−</button><button class="btn" data-act="qty-inc" aria-label="Add one bottle">+</button></div></div>'+(qtyOf(w)?'<div class="trow" style="margin-top:12px"><button class="btn btn-primary" style="flex:1" data-act="drink-this">Drink a bottle</button><button class="btn" style="flex:1" data-act="pair-this">Pair with food</button></div>':'')+'</section>')+
+    ((isWant(w)||!qtyOf(w))?'<button class="btn wide" data-act="pair-this">What should I eat with this?</button>':'')+
     (isWant(w)?'<section class="card"><div class="lrow"><div><h2 class="h3">On your Want to try list</h2><p class="muted">'+(w.seen?'Seen: '+esc(w.seen)+'. ':'')+'Use the buttons at the bottom to move it, or add a tasting to move it to Tasted.</p></div></div></section>':'')+
     (w.research?'<section class="card">'+researchHtml(w.research,true)+'</section>':'<section class="card"><div class="lrow"><div><h2 class="h3">Fill the gaps</h2><p class="muted">Searches the web for reviews of this vintage, when to drink it, what it tastes like, pairings, grapes, region and price. Only empty fields get filled.</p></div><button class="btn" data-act="lookup-saved"'+(S.looking?' disabled':'')+'>'+(S.looking?'Looking up…':'Look up more')+'</button></div></section>')+
     (w.notes?'<section class="card"><h2 class="h3">Notes</h2><p style="overflow-wrap:anywhere">'+esc(w.notes)+'</p></section>':'')+
     '<section class="card"><div class="shead"><h2 class="h3">Tastings ('+n+')</h2><button class="btn" data-act="toggle-add">'+(S.addOpen?'Close':'Add a tasting')+'</button></div>'+addForm+
     (n?'<ul class="tastings">'+tl+'</ul>':(S.addOpen?'':'<p class="muted">No tastings yet. Add where you tried it and what you thought.</p>'))+'</section>'+
-    '<div class="trow"><button class="btn" data-act="edit">Edit details</button>'+((isWant(w)||!qtyOf(w))?'<button class="btn" data-act="to-coll">Add to collection</button>':'')+(isWant(w)?'<button class="btn" data-act="to-cellar">Move to Tasted</button>':'<button class="btn" data-act="to-want">Move to Want to try</button>')+'<button class="btn btn-ghost" data-act="del-wine">'+(S.confirm==='w'?'Tap again to delete wine':'Delete wine')+'</button></div>'+
+    '<button class="btn wide" data-act="manage" aria-expanded="'+!!S.mng+'">'+(S.mng?'Hide wine options':'Manage wine')+'</button>'+
+    (S.mng?'<section class="card"><div class="tlist">'+
+      toolBtn('edit','Edit details','Change the name, grapes, region and other fields')+
+      ((isWant(w)||!qtyOf(w))?toolBtn('to-coll','Add to collection','Count it as a bottle you own'):'')+
+      (isWant(w)?toolBtn('to-cellar','Move to Tasted','You have tried it'):toolBtn('to-want','Move to Want to try','Take it off your shelves for now'))+
+      toolBtn('del-wine',S.confirm==='w'?'Tap again to delete wine':'Delete wine','Removes the wine and all its tastings')+
+    '</div></section>':'')+
   '</div>'+lightbox(w);
 }
 
@@ -1263,13 +1275,15 @@ function render(keep){
   else if(S.view==='menu'&&S.menu)html=menuView();
   else if(S.view==='drink'&&S.drink)html=drinkView();
   else if(S.view==='pair'&&S.pair)html=pairView();
+  else if(S.view==='tonight')html=tonightView();
+  else if(S.view==='more')html=moreView();
   else if(S.view==='stats')html=statsView();
   else if(S.view==='vintage')html=vintageView();
   else if(S.view==='map'&&S.map)html=mapView();
   else if(S.view==='import')html=importView();
   else if(S.view==='tools')html=toolsView();
   else{S.view='list';html=listView();}
-  app.innerHTML=html+datalists();
+  app.innerHTML=html+tabBar()+datalists();
   var tw=S.view==='detail'&&getSel();
   document.documentElement.setAttribute('data-tint',tw?tw.type:S.type);
   if(keep)window.scrollTo(0,y);
@@ -1818,6 +1832,36 @@ function drinkView(){
     '<section class="card"><h2 class="h3">'+(w?'Not this wine?':'Choose from your collection')+'</h2><div class="searchbar" style="margin-top:8px"><input id="dq" type="search" data-dsearch value="'+esc(D.q)+'" placeholder="Search your collection" autocomplete="off" aria-label="Search your collection"></div><div id="dresults" style="margin-top:8px">'+drinkListHtml()+'</div></section></div>';
 }
 
+/* ---- Bottom tab bar, Tonight and More ---- */
+var TABOF={list:'list',tonight:'tonight',pair:'tonight',more:'more',tools:'more',stats:'more',vintage:'more'};
+var TABIC={
+  list:'<path d="M8 3h8l1 6a5 5 0 0 1-10 0z"/><path d="M12 14v7M8 21h8"/>',
+  scan:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  tonight:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
+};
+function tabBar(){
+  var on=TABOF[S.view];if(!on)return '';
+  var t=function(k,act,label){return '<button class="tab'+(k==='scan'?' scan':'')+'" data-act="'+act+'"'+(on===k?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TABIC[k]+'</svg><span>'+label+'</span></button>';};
+  return '<nav class="tabbar" aria-label="Main">'+t('list','go-list','Wines')+t('scan','go-scan','Scan')+t('tonight','go-tonight','Tonight')+t('more','go-more','More')+'</nav>';
+}
+function tonightView(){
+  return '<div class="wrap"><h1>Tonight</h1><p class="muted">Choose what to open, or what to cook.</p>'+
+    '<section class="card"><div class="tlist">'+
+      toolBtn('go-pair','Pick a bottle for my meal','Tell me the dish and I will choose from your collection')+
+      toolBtn('go-pair-wine','Food for a bottle','Choose a wine and get dishes to serve with it')+
+      toolBtn('go-drink','Drink a bottle','Take a bottle out of your collection, with or without a tasting note')+
+    '</div></section></div>';
+}
+function moreView(){
+  return '<div class="wrap"><h1>More</h1>'+
+    '<section class="card"><div class="tlist">'+
+      toolBtn('go-vintage','Vintage charts','How recent vintages of a region turned out')+
+      toolBtn('go-stats','Stats','Your bottles by type, country, region, grape and vintage')+
+      toolBtn('go-tools','Tools and settings','Spreadsheet, filling in missing details, your account')+
+    '</div></section></div>';
+}
+
 /* ---- Pairing: food to bottle, or bottle to food. Saved details only, no web search. ---- */
 function pairWine(w){
   var r=w.research||{},st=drinkEnd(w)&&pastBest(w)?'past its best':(drinkHold(w)?'hold, ready from '+drinkStartYear(w):(drinkSoon(w)?'drink soon':''));
@@ -1872,7 +1916,7 @@ function pairView(){
   }else{
     form='<section class="card"><h2 class="h3">What are you opening?</h2><div class="searchbar" style="margin-top:8px"><input id="pq" type="search" data-psearch value="'+esc(P.q)+'" placeholder="Search your collection" autocomplete="off" aria-label="Search your collection"></div><div id="presults" style="margin-top:8px">'+pairListHtml()+'</div></section>';
   }
-  return '<div class="wrap"><button class="back" data-act="go-list">← Back</button><h1 class="h2">Pairing</h1><div class="shelf">'+tab('food','I’m eating')+tab('wine','I’m drinking')+'</div>'+form+
+  return '<div class="wrap"><button class="back" data-act="back-hist">← Back</button><h1 class="h2">Pairing</h1><div class="shelf">'+tab('food','I’m eating')+tab('wine','I’m drinking')+'</div>'+form+
     (P.err?'<p class="notice" role="alert">'+esc(P.err)+'</p>':'')+out+'</div>';
 }
 function pairListHtml(){
@@ -2013,7 +2057,7 @@ function statsView(){
   var ratings=[];tastedW.forEach(function(w){w.tastings.forEach(function(t){if(t.rating)ratings.push(t.rating);});});
   var avg=ratings.length?(ratings.reduce(function(a,b){return a+b;},0)/ratings.length).toFixed(1):'';
   var wantN=S.wines.filter(function(w){return isWant(w);}).length;
-  var out='<div class="wrap"><button class="back" data-act="go-list">← Back</button><h1 class="h2">Stats</h1>';
+  var out='<div class="wrap"><button class="back" data-act="back-hist">← Back</button><h1 class="h2">Stats</h1>';
   if(!coll.length){
     out+='<section class="card"><p class="etitle">Your collection is empty</p><p class="muted">Add bottles by scanning a label or a receipt, or by importing a spreadsheet. Your numbers will show here.</p></section>';
   }else{
@@ -2712,7 +2756,7 @@ var m=el.dataset.v==='menu'?'menu':(el.dataset.v==='receipt'?'receipt':'label');
   'sample':function(){startScan();},
   'filter':function(el){S.type=el.dataset.v;render(true);},
   'grp':function(el){var k=el.dataset.k,g=groupRows(filtered()).filter(function(x){return x.k===k;})[0];if(!g)return;var open=GRP[k]===true||(!!S.q.trim()&&GRP[k]!==false);GRP[k]=!open;render(true);},
-  'open':function(el){S.sel=el.dataset.id;S.addOpen=false;S.nt=blankTasting();nav('detail');},
+  'open':function(el){S.mng=false;S.sel=el.dataset.id;S.addOpen=false;S.nt=blankTasting();nav('detail');},
   'rate':function(el){
     var o=el.dataset.target==='t'?(S.draft&&S.draft.t):S.nt;
     if(!o)return;
@@ -2765,6 +2809,11 @@ var m=el.dataset.v==='menu'?'menu':(el.dataset.v==='receipt'?'receipt':'label');
   'drink-this':function(){var w=getSel();if(!w||!qtyOf(w))return;S.drink={id:w.id,n:1,q:'',miss:''};nav('drink');},
   'go-drink':function(){S.tok++;S.scanning=false;S.scanMode='drink';clearPhotos();nav('scan');},
   'go-pair':function(){pairOpen('food');},
+  'go-pair-wine':function(){pairOpen('wine');},
+  'go-tonight':function(){nav('tonight');},
+  'go-more':function(){nav('more');},
+  'back-hist':function(){if(HI>0)history.back();else nav('list');},
+  'manage':function(){S.mng=!S.mng;render(true);},
   'pair-this':function(){var w=getSel();if(!w)return;pairOpen('wine',w.id);pairRun();},
   'pair-mode':function(el){var P=S.pair;if(!P||P.mode===el.dataset.v)return;S.pair={mode:el.dataset.v,id:null,dish:P.dish,q:'',res:null,busy:false,err:''};render(true);},
   'pair-pick':function(el){var P=S.pair;if(!P)return;P.id=el.dataset.id;pairRun();window.scrollTo(0,0);},
